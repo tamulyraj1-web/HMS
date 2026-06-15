@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Edit Doctor — HMS Enterprise{% endblock %}
+{% block page_title %}Edit Doctor{% endblock %}
+{% block breadcrumb %}
+  <span class="breadcrumb-sep">›</span>
+  <a href="{{ url_for('doctors') }}">Doctors</a>
+  <span class="breadcrumb-sep">›</span> Edit Dr. {{ doctor['name'] }}
+{% endblock %}
+
+{% block content %}
+<div style="max-width:720px;">
+  <div class="page-header">
+    <div class="page-header-left">
+      <div class="page-title">Edit Doctor</div>
+      <div class="page-subtitle">Updating record for <strong>Dr. {{ doctor['name'] }}</strong></div>
+    </div>
+    <div class="page-header-actions">
+      <a href="{{ url_for('doctors') }}" class="btn btn-outline"><i class="fa-solid fa-arrow-left"></i> Back to Doctors</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title"><i class="fa-solid fa-pen" style="color:var(--primary);margin-right:6px;"></i> Doctor Profile</div>
+      <span class="badge badge-indigo">{{ doctor['specialization'] }}</span>
+    </div>
+    <div class="card-body">
+      <form method="POST" action="{{ url_for('edit_doctor_route', doctor_id=doctor['id']) }}" id="edit-doctor-form">
+        <div class="form-grid">
+
+          <div class="form-group">
+            <label class="form-label" for="name">Full Name <span class="required">*</span></label>
+            <input type="text" id="name" name="name" class="form-control"
+                   value="{{ doctor['name'] }}" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="specialization">Specialization <span class="required">*</span></label>
+            <input type="text" id="specialization" name="specialization" class="form-control"
+                   value="{{ doctor['specialization'] }}" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="experience">Years of Experience <span class="required">*</span></label>
+            <input type="number" id="experience" name="experience" class="form-control"
+                   value="{{ doctor['experience'] }}" min="0" max="60" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="phone">Phone Number <span class="required">*</span></label>
+            <input type="text" id="phone" name="phone" class="form-control"
+                   value="{{ doctor['phone'] }}" required>
+          </div>
+
+        </div>
+
+        <div style="margin-top:24px;padding-top:20px;border-top:1px solid var(--card-border);">
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="update-doctor-btn">
+              <i class="fa-solid fa-floppy-disk"></i> Save Changes
+            </button>
+            <a href="{{ url_for('doctors') }}" class="btn btn-outline">Cancel</a>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

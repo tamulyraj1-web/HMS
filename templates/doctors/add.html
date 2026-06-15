@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Add Doctor — HMS Enterprise{% endblock %}
+{% block page_title %}Add Doctor{% endblock %}
+{% block breadcrumb %}
+  <span class="breadcrumb-sep">›</span>
+  <a href="{{ url_for('doctors') }}">Doctors</a>
+  <span class="breadcrumb-sep">›</span> Add New
+{% endblock %}
+
+{% block content %}
+<div style="max-width:720px;">
+  <div class="page-header">
+    <div class="page-header-left">
+      <div class="page-title">Add New Doctor</div>
+      <div class="page-subtitle">Register a new doctor to the system. Fields marked * are required.</div>
+    </div>
+    <div class="page-header-actions">
+      <a href="{{ url_for('doctors') }}" class="btn btn-outline"><i class="fa-solid fa-arrow-left"></i> Back to Doctors</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title"><i class="fa-solid fa-user-doctor" style="color:var(--primary);margin-right:6px;"></i> Doctor Profile</div>
+    </div>
+    <div class="card-body">
+      <form method="POST" action="{{ url_for('add_doctor_route') }}" id="add-doctor-form">
+        <div class="form-grid">
+
+          <div class="form-section-title">Professional Information</div>
+
+          <div class="form-group">
+            <label class="form-label" for="name">Full Name <span class="required">*</span></label>
+            <input type="text" id="name" name="name" class="form-control"
+                   placeholder="e.g. Sarah Khan"
+                   value="{{ form.get('name', '') }}" required autofocus>
+            <div class="form-hint">Do not include "Dr." prefix</div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="specialization">Specialization <span class="required">*</span></label>
+            <input type="text" id="specialization" name="specialization" class="form-control"
+                   placeholder="e.g. Cardiologist, Neurologist…"
+                   value="{{ form.get('specialization', '') }}" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="experience">Years of Experience <span class="required">*</span></label>
+            <input type="number" id="experience" name="experience" class="form-control"
+                   placeholder="e.g. 8" min="0" max="60"
+                   value="{{ form.get('experience', '') }}" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="phone">Phone Number <span class="required">*</span></label>
+            <input type="text" id="phone" name="phone" class="form-control"
+                   placeholder="e.g. 03001234567"
+                   value="{{ form.get('phone', '') }}" required>
+          </div>
+
+        </div>
+
+        <div style="margin-top:24px;padding-top:20px;border-top:1px solid var(--card-border);">
+          <div class="form-actions">
+            <button type="submit" class="btn btn-success" id="save-doctor-btn">
+              <i class="fa-solid fa-check"></i> Add Doctor
+            </button>
+            <a href="{{ url_for('doctors') }}" class="btn btn-outline">Cancel</a>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

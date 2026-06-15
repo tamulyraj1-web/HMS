@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Page Not Found — HMS Enterprise</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="error-page">
+  <div>
+    <div class="error-code"><span>4</span>0<span>4</span></div>
+    <div class="error-title">Page Not Found</div>
+    <div class="error-desc">The page you're looking for doesn't exist or has been moved.</div>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+      <a href="{{ url_for('dashboard') }}" class="btn btn-primary" id="error-go-dashboard">
+        Go to Dashboard
+      </a>
+      <a href="{{ url_for('home') }}" class="btn btn-outline" id="error-go-home">
+        Back to Home
+      </a>
+    </div>
+  </div>
+</div>
+</body>
+</html>

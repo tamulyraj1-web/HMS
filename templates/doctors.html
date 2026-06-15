@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Doctors</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <div class="navbar">
+        <a href="/">Home</a>
+        <a href="/patients">Patients</a>
+        <a href="/doctors">Doctors</a>
+        <a href="/appointments">Appointments</a>
+        <a href="/dashboard">Dashboard</a>
+        <a href="/login">Login</a>
+    </div>
+
+    <div class="content">
+        <h1>Doctor Registration</h1>
+
+        <form>
+
+            <input type="text"
+            placeholder="Enter Doctor Name">
+
+            <br><br>
+
+            <input type="text"
+            placeholder="Enter Specialization">
+
+            <br><br>
+
+            <input type="number"
+            placeholder="Enter Experience">
+
+            <br><br>
+
+            <input type="text"
+            placeholder="Enter Phone Number">
+
+            <br><br>
+
+            <button type="submit">
+                Add Doctor
+            </button>
+
+        </form>
+
+    </div>
+
+</body>
+</html>

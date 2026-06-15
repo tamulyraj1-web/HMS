@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}Nurses — HMS Enterprise{% endblock %}
+{% block page_title %}Nurses{% endblock %}
+{% block breadcrumb %}<span class="breadcrumb-sep">›</span> Medical Staff{% endblock %}
+
+{% block topbar_actions %}
+  {% if session.get('role') == 'admin' %}
+  <a href="{{ url_for('add_nurse_route') }}" class="btn btn-primary btn-sm" id="add-nurse-topbar-btn">
+    <i class="fa-solid fa-user-nurse"></i> Add Nurse
+  </a>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+
+<!-- Search bar -->
+<form class="search-bar" method="GET" action="{{ url_for('nurses') }}" id="nurse-search-form">
+  <div class="search-field">
+    <span class="search-field-icon"><i class="fa-solid fa-magnifying-glass"></i></span>
+    <input type="text" name="search" class="search-input"
+           placeholder="Search by name or department…"
+           value="{{ search }}" id="nurse-search-input" autocomplete="off">
+  </div>
+  <button type="submit" class="btn btn-outline btn-sm" id="nurse-search-btn">Search</button>
+  {% if search %}
+  <a href="{{ url_for('nurses') }}" class="btn btn-ghost btn-sm" id="nurse-clear-btn"><i class="fa-solid fa-xmark"></i> Clear</a>
+  {% endif %}
+  <div style="margin-left:auto;display:flex;gap:8px;align-items:center;">
+    <span class="result-count">{{ total }} nurse(s)</span>
+    {% if session.get('role') == 'admin' %}
+    <a href="{{ url_for('add_nurse_route') }}" class="btn btn-primary btn-sm" id="add-nurse-area-btn">
+      <i class="fa-solid fa-user-nurse"></i> Add Nurse
+    </a>
+    {% endif %}
+  </div>
+</form>
+
+{% if nurses %}
+<div class="doctors-grid" id="nurses-grid">
+  {% for n in nurses %}
+  <div class="doctor-card animate-up" id="nurse-card-{{ n['id'] }}">
+    <div class="doctor-card-header">
+      <div class="doctor-avatar-lg" style="background:var(--emerald);color:white;">{{ n['name'][0].upper() }}</div>
+      <div>
+        <div class="doctor-name">{{ n['name'] }}</div>
+        <div class="doctor-spec">
+          <span class="badge badge-emerald">{{ n['department'] }}</span>
+          <span class="badge badge-indigo">{{ n['shift'] }} Shift</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="doctor-meta">
+      <div class="doctor-meta-row">
+        <span class="doctor-meta-icon"><i class="fa-solid fa-award"></i></span>
+        <span>{{ n['experience'] }} years experience</span>
+      </div>
+      <div class="doctor-meta-row">
+        <span class="doctor-meta-icon"><i class="fa-solid fa-phone"></i></span>
+        <span>{{ n['phone'] }}</span>
+      </div>
+      {% if n['doctor_name'] %}
+      <div class="doctor-meta-row">
+        <span class="doctor-meta-icon"><i class="fa-solid fa-user-doctor"></i></span>
+        <span>Assigned to: Dr. {{ n['doctor_name'] }}</span>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="doctor-card-actions">
+      {% if session.get('role') == 'admin' %}
+      <a href="{{ url_for('edit_nurse_route', nurse_id=n['id']) }}"
+         class="btn btn-outline btn-sm" style="flex:1;justify-content:center;"
+         id="edit-nurse-{{ n['id'] }}"><i class="fa-solid fa-pen"></i> Edit</a>
+      <a href="{{ url_for('delete_nurse_route', nurse_id=n['id']) }}"
+         class="btn btn-danger btn-sm confirm-delete"
+         data-confirm="Remove {{ n['name'] }} from the system?"
+         id="delete-nurse-{{ n['id'] }}"><i class="fa-solid fa-trash"></i></a>
+      {% else %}
+      <span class="badge badge-gray"><i class="fa-solid fa-eye"></i> View only</span>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- Pagination -->
+{% if total_pages > 1 %}
+<div class="pagination" style="background:var(--card-bg);border-radius:var(--r-xl);border:1px solid var(--card-border);margin-top:20px;">
+  <span class="result-count">Page {{ page }} of {{ total_pages }}</span>
+  <div class="page-nav">
+    {% if page > 1 %}
+    <a href="?page={{ page-1 }}&search={{ search }}" class="page-btn" id="prev-page-btn">‹</a>
+    {% endif %}
+    {% for p_num in range(1, total_pages+1) %}
+      {% if p_num == page %}
+      <span class="page-btn active">{{ p_num }}</span>
+      {% elif p_num == 1 or p_num == total_pages or (p_num >= page-1 and p_num <= page+1) %}
+      <a href="?page={{ p_num }}&search={{ search }}" class="page-btn">{{ p_num }}</a>
+      {% endif %}
+    {% endfor %}
+    {% if page < total_pages %}
+    <a href="?page={{ page+1 }}&search={{ search }}" class="page-btn" id="next-page-btn">›</a>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+
+{% else %}
+<div class="card">
+  <div class="empty-state">
+    <div class="empty-icon"><i class="fa-solid fa-user-slash"></i></div>
+    <div class="empty-title">No nurses found</div>
+    <div class="empty-desc">
+      {% if search %}No results for "{{ search }}". Try a different search.
+      {% else %}No nurses have been added yet.{% endif %}
+    </div>
+    {% if session.get('role') == 'admin' %}
+    <a href="{{ url_for('add_nurse_route') }}" class="btn btn-primary" id="empty-add-nurse-btn"><i class="fa-solid fa-user-nurse"></i> Add First Nurse</a>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}

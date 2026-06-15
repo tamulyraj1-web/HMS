@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Edit Appointment — HMS Enterprise{% endblock %}
+{% block page_title %}Edit Appointment{% endblock %}
+{% block breadcrumb %}
+  <span class="breadcrumb-sep">›</span>
+  <a href="{{ url_for('appointments') }}">Appointments</a>
+  <span class="breadcrumb-sep">›</span> Edit #{{ appt['id'] }}
+{% endblock %}
+
+{% block content %}
+<div style="max-width:720px;">
+  <div class="page-header">
+    <div class="page-header-left">
+      <div class="page-title">Edit Appointment</div>
+      <div class="page-subtitle">Modifying appointment record <strong>#{{ appt['id'] }}</strong></div>
+    </div>
+    <div class="page-header-actions">
+      <a href="{{ url_for('appointments') }}" class="btn btn-outline"><i class="fa-solid fa-arrow-left"></i> Back to Appointments</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title"><i class="fa-solid fa-pen" style="color:var(--primary);margin-right:6px;"></i> Appointment Details</div>
+      <div class="status-badge status-{{ appt['status'] }}">
+        <span class="status-dot"></span>
+        {{ appt['status'].capitalize() }}
+      </div>
+    </div>
+    <div class="card-body">
+      <form method="POST" action="{{ url_for('edit_appointment_route', appt_id=appt['id']) }}" id="edit-appt-form">
+        <div class="form-grid">
+
+          <div class="form-section-title">Patient &amp; Doctor</div>
+
+          <div class="form-group">
+            <label class="form-label" for="patient_id">Patient <span class="required">*</span></label>
+            <select id="patient_id" name="patient_id" class="form-control" required>
+              <option value="">— Select a Patient —</option>
+              {% for p in patients %}
+              <option value="{{ p['id'] }}"
+                {% if appt['patient_id'] == p['id'] %}selected{% endif %}>
+                {{ p['name'] }} &nbsp;·&nbsp; Age {{ p['age'] }} &nbsp;·&nbsp; {{ p['disease'] }}
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="doctor_id">Doctor <span class="required">*</span></label>
+            <select id="doctor_id" name="doctor_id" class="form-control" required>
+              <option value="">— Select a Doctor —</option>
+              {% for d in doctors %}
+              <option value="{{ d['id'] }}"
+                {% if appt['doctor_id'] == d['id'] %}selected{% endif %}>
+                Dr. {{ d['name'] }} &nbsp;·&nbsp; {{ d['specialization'] }}
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-section-title">Scheduling</div>
+
+          <div class="form-group">
+            <label class="form-label" for="appointment_date">Appointment Date <span class="required">*</span></label>
+            <input type="date" id="appointment_date" name="appointment_date"
+                   class="form-control"
+                   value="{{ appt['appointment_date'] }}" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="status">Status</label>
+            <select id="status" name="status" class="form-control">
+              <option value="scheduled" {% if appt['status']=='scheduled' %}selected{% endif %}><i class="fa-regular fa-clock"></i> Scheduled</option>
+              <option value="completed" {% if appt['status']=='completed' %}selected{% endif %}><i class="fa-solid fa-check"></i> Completed</option>
+              <option value="cancelled" {% if appt['status']=='cancelled' %}selected{% endif %}><i class="fa-solid fa-xmark"></i> Cancelled</option>
+            </select>
+          </div>
+
+          <div class="form-group col-span-2">
+            <label class="form-label" for="notes">Notes <span style="color:#94a3b8;font-weight:400;">(optional)</span></label>
+            <input type="text" id="notes" name="notes" class="form-control"
+                   placeholder="Any additional notes or instructions…"
+                   value="{{ appt['notes'] if appt['notes'] else '' }}">
+          </div>
+
+        </div>
+
+        <div style="margin-top:24px;padding-top:20px;border-top:1px solid var(--card-border);">
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="update-appt-btn">
+              <i class="fa-solid fa-floppy-disk"></i> Save Changes
+            </button>
+            <a href="{{ url_for('appointments') }}" class="btn btn-outline">Cancel</a>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

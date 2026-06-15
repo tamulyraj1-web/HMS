@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="HMS Enterprise — Modern hospital management platform for healthcare professionals.">
+  <title>HMS Enterprise — Healthcare Management Platform</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+</head>
+<body>
+
+<div class="landing-page">
+
+  <!-- Nav -->
+  <nav class="landing-nav">
+    <div class="landing-logo">
+      <div class="landing-logo-icon"><i class="fa-solid fa-hospital-user"></i></div>
+      <div>
+        <div class="landing-logo-text">HMS Enterprise</div>
+        <div class="landing-logo-sub">Healthcare Platform</div>
+      </div>
+    </div>
+    <div class="landing-nav-links">
+      <a href="#features" class="nav-pill">Features</a>
+      <a href="#about" class="nav-pill">About</a>
+      <a href="{{ url_for('login') }}" class="btn btn-primary btn-sm" id="nav-login-btn">
+        Sign In <i class="fa-solid fa-arrow-right"></i>
+      </a>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero" id="hero">
+    <div class="hero-glow"></div>
+    <div class="hero-glow-2"></div>
+
+    <div class="hero-eyebrow"><i class="fa-solid fa-hospital" style="margin-right:6px;"></i> Hospital Management System</div>
+
+    <h1 class="hero-title">
+      The Modern Way to<br>
+      <span class="hero-title-accent">Manage Healthcare</span>
+    </h1>
+
+    <p class="hero-desc">
+      Streamline patient care, manage your medical team, and book appointments —
+      all from one powerful, enterprise-grade platform.
+    </p>
+
+    <div class="hero-cta">
+      <a href="{{ url_for('login') }}" class="btn-cta-primary" id="hero-get-started">
+        Get Started Free <i class="fa-solid fa-arrow-right"></i>
+      </a>
+      <a href="{{ url_for('patients') }}" class="btn-cta-outline" id="hero-view-demo">
+        View Dashboard
+      </a>
+    </div>
+  </section>
+
+  <!-- Stats strip -->
+  <div class="stats-strip" id="about">
+    <div style="text-align:center;">
+      <div class="strip-stat-value">99.9%</div>
+      <div class="strip-stat-label">Uptime SLA</div>
+    </div>
+    <div style="text-align:center;">
+      <div class="strip-stat-value">3</div>
+      <div class="strip-stat-label">User Roles</div>
+    </div>
+    <div style="text-align:center;">
+      <div class="strip-stat-value">100%</div>
+      <div class="strip-stat-label">Secure Auth</div>
+    </div>
+    <div style="text-align:center;">
+      <div class="strip-stat-value">24/7</div>
+      <div class="strip-stat-label">Always On</div>
+    </div>
+  </div>
+
+  <!-- Features -->
+  <section class="features-section" id="features">
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon-wrap indigo"><i class="fa-solid fa-user-injured"></i></div>
+        <div class="feature-title">Patient Management</div>
+        <div class="feature-desc">Register, search, edit and track patient records with complete medical history, contact details, and condition tracking.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon-wrap cyan"><i class="fa-solid fa-user-doctor"></i></div>
+        <div class="feature-title">Doctor Directory</div>
+        <div class="feature-desc">Manage your medical staff — specializations, experience levels, and contact information — all in a searchable directory.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon-wrap emerald"><i class="fa-solid fa-calendar-check"></i></div>
+        <div class="feature-title">Smart Appointments</div>
+        <div class="feature-desc">Book, reschedule, and track appointments with real-time status updates: Scheduled, Completed, or Cancelled.</div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+</body>
+</html>

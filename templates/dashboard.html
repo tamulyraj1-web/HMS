@@ -1,0 +1,240 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — HMS Enterprise{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block breadcrumb %}<span class="breadcrumb-sep">›</span> Overview{% endblock %}
+
+{% block content %}
+
+<!-- ── Stat Cards ──────────────────────────────────────────── -->
+<div class="stats-grid">
+  <div class="stat-card animate-up">
+    <div class="stat-card-top">
+      <div class="stat-card-icon indigo"><i class="fa-solid fa-user-injured"></i></div>
+      <div class="stat-trend up">↑ Active</div>
+    </div>
+    <div class="stat-value" data-count="{{ stats.total_patients }}">{{ stats.total_patients }}</div>
+    <div class="stat-label">Total Patients</div>
+    <div class="stat-sub">All registered patients in the system</div>
+  </div>
+
+  <div class="stat-card animate-up">
+    <div class="stat-card-top">
+      <div class="stat-card-icon emerald"><i class="fa-solid fa-user-doctor"></i></div>
+      <div class="stat-trend up">↑ On duty</div>
+    </div>
+    <div class="stat-value" data-count="{{ stats.total_doctors }}">{{ stats.total_doctors }}</div>
+    <div class="stat-label">Total Doctors</div>
+    <div class="stat-sub">Medical staff across all departments</div>
+  </div>
+
+  <div class="stat-card animate-up">
+    <div class="stat-card-top">
+      <div class="stat-card-icon cyan"><i class="fa-solid fa-user-nurse"></i></div>
+      <div class="stat-trend up">↑ On duty</div>
+    </div>
+    <div class="stat-value" data-count="{{ stats.total_nurses }}">{{ stats.total_nurses }}</div>
+    <div class="stat-label">Total Nurses</div>
+    <div class="stat-sub">Nursing staff across all wards</div>
+  </div>
+
+  <div class="stat-card animate-up">
+    <div class="stat-card-top">
+      <div class="stat-card-icon violet"><i class="fa-solid fa-calendar-check"></i></div>
+      <div class="stat-trend flat">All time</div>
+    </div>
+    <div class="stat-value" data-count="{{ stats.total_appointments }}">{{ stats.total_appointments }}</div>
+    <div class="stat-label">Total Appointments</div>
+    <div class="stat-sub">Across all statuses</div>
+  </div>
+
+  <div class="stat-card animate-up">
+    <div class="stat-card-top">
+      <div class="stat-card-icon amber"><i class="fa-solid fa-clock"></i></div>
+      <div class="stat-trend {% if stats.today_appointments > 0 %}up{% else %}flat{% endif %}">Today</div>
+    </div>
+    <div class="stat-value" data-count="{{ stats.today_appointments }}">{{ stats.today_appointments }}</div>
+    <div class="stat-label">Appointments Today</div>
+    <div class="stat-sub">Scheduled for today</div>
+  </div>
+</div>
+
+<!-- ── Quick Actions ───────────────────────────────────────── -->
+<div style="display:flex;gap:10px;margin-bottom:28px;flex-wrap:wrap;">
+  {% if session.get('role') in ['admin','receptionist'] %}
+  <a href="{{ url_for('add_patient_route') }}" class="btn btn-primary" id="qck-add-patient">
+    <i class="fa-solid fa-user-plus"></i> Register Patient
+  </a>
+  {% endif %}
+  {% if session.get('role') == 'admin' %}
+  <a href="{{ url_for('add_doctor_route') }}" class="btn btn-success" id="qck-add-doctor">
+    <i class="fa-solid fa-user-doctor"></i> Add Doctor
+  </a>
+  <a href="{{ url_for('add_nurse_route') }}" class="btn btn-outline" style="color:var(--emerald);border-color:var(--emerald-light);background:var(--emerald-light);" id="qck-add-nurse">
+    <i class="fa-solid fa-user-nurse"></i> Add Nurse
+  </a>
+  {% endif %}
+  {% if session.get('role') in ['admin','receptionist'] %}
+  <a href="{{ url_for('add_appointment_route') }}" class="btn btn-outline" id="qck-book-appt">
+    <i class="fa-solid fa-calendar-plus"></i> Book Appointment
+  </a>
+  {% endif %}
+  <a href="{{ url_for('patients') }}" class="btn btn-ghost" id="qck-view-patients">
+    View All Patients <i class="fa-solid fa-arrow-right"></i>
+  </a>
+</div>
+
+<!-- ── Charts + Tables row ────────────────────────────────── -->
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-bottom:24px;">
+
+  <!-- Appointment status chart -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title"><i class="fa-solid fa-chart-pie" style="color:var(--primary);margin-right:6px;"></i>Appointment Overview</div>
+      <span style="font-size:12px;color:#94a3b8;">All time</span>
+    </div>
+    <div class="card-body" style="padding:20px;">
+      <div class="chart-wrapper" style="height:200px;">
+        <canvas id="apptChart" data-scheduled="{{ stats.get('scheduled_count', 0) }}"
+          data-completed="{{ stats.get('completed_count', 0) }}"
+          data-cancelled="{{ stats.get('cancelled_count', 0) }}"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Upcoming appointments -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title"><i class="fa-solid fa-calendar-check" style="color:var(--emerald);margin-right:6px;"></i>Upcoming Appointments</div>
+      <a href="{{ url_for('appointments') }}" class="btn btn-ghost btn-sm">View All →</a>
+    </div>
+    <div class="table-wrapper">
+      {% if upcoming_appointments %}
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Patient</th>
+            <th>Doctor</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in upcoming_appointments %}
+          <tr>
+            <td class="cell-primary">{{ a['patient_name'] }}</td>
+            <td style="color:#64748b;">Dr. {{ a['doctor_name'] }}</td>
+            <td><span class="badge badge-emerald">{{ a['appointment_date'] }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="empty-state" style="padding:40px;">
+        <div class="empty-icon"><i class="fa-solid fa-calendar-xmark"></i></div>
+        <div class="empty-title">No upcoming appointments</div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+</div>
+
+<!-- ── Recent Patients ─────────────────────────────────────── -->
+<div class="card">
+  <div class="card-header">
+    <div class="card-title"><i class="fa-solid fa-user-injured" style="color:var(--primary);margin-right:6px;"></i>Recently Registered Patients</div>
+    <a href="{{ url_for('patients') }}" class="btn btn-ghost btn-sm">View All →</a>
+  </div>
+  <div class="table-wrapper">
+    {% if recent_patients %}
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Age</th>
+          <th>Condition</th>
+          <th>Phone</th>
+          <th>Registered</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in recent_patients %}
+        <tr>
+          <td class="cell-primary">{{ p['name'] }}</td>
+          <td>{{ p['age'] }} yrs</td>
+          <td><span class="badge badge-indigo">{{ p['disease'] }}</span></td>
+          <td style="color:#64748b;font-size:13px;">{{ p['phone'] }}</td>
+          <td class="cell-mono">{{ p['created_at'][:10] if p['created_at'] else '—' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state" style="padding:40px;">
+      <div class="empty-icon"><i class="fa-solid fa-users-slash"></i></div>
+      <div class="empty-title">No patients registered yet</div>
+      <div class="empty-desc">Start by registering your first patient.</div>
+      {% if session.get('role') in ['admin','receptionist'] %}
+      <a href="{{ url_for('add_patient_route') }}" class="btn btn-primary">＋ Register Patient</a>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    /* Count-up is handled by base.html */
+
+    /* Appointment doughnut chart */
+    const ctx = document.getElementById('apptChart');
+    if (!ctx) return;
+
+    const scheduled = parseInt(ctx.dataset.scheduled, 10) || 0;
+    const completed = parseInt(ctx.dataset.completed, 10) || 0;
+    const cancelled = parseInt(ctx.dataset.cancelled, 10) || 0;
+    const total = scheduled + completed + cancelled;
+
+    if (total === 0) {
+      ctx.parentElement.innerHTML = `
+      <div class="empty-state" style="padding:30px;">
+        <div class="empty-icon" style="font-size:36px;">📅</div>
+        <div class="empty-title" style="font-size:14px;">No appointments yet</div>
+      </div>`;
+      return;
+    }
+
+    new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        labels: ['Scheduled', 'Completed', 'Cancelled'],
+        datasets: [{
+          data: [scheduled, completed, cancelled],
+          backgroundColor: ['#fbbf24', '#10b981', '#f43f5e'],
+          borderColor: ['#fbbf24', '#10b981', '#f43f5e'],
+          borderWidth: 0,
+          hoverOffset: 6,
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '68%',
+        plugins: {
+          legend: {
+            position: 'right',
+            labels: { font: { family: 'Inter', size: 12 }, padding: 16, usePointStyle: true, pointStyleWidth: 8 }
+          },
+          tooltip: {
+            callbacks: {
+              label: (ctx) => ` ${ctx.label}: ${ctx.raw} (${Math.round(ctx.raw / total * 100)}%)`
+            }
+          }
+        }
+      }
+    });
+  });
+</script>
+{% endblock %}

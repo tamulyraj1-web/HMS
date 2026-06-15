@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Sign in to HMS Enterprise">
+  <title>Sign In — HMS Enterprise</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    /* ── Role selector tabs ──────────────────────────────── */
+    .role-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 28px;
+    }
+    .role-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 12px 8px;
+      border: 1.5px solid var(--card-border);
+      border-radius: var(--r-md);
+      cursor: pointer;
+      transition: var(--t-base);
+      background: var(--card-bg);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .role-tab:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-light);
+    }
+    .role-tab.selected {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79,70,229,0.12);
+    }
+    .role-tab-icon {
+      width: 36px; height: 36px;
+      border-radius: var(--r-md);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px;
+      background: var(--page-bg);
+      transition: var(--t-base);
+    }
+    .role-tab.selected .role-tab-icon {
+      background: var(--primary);
+      color: white;
+    }
+    .role-tab-label { line-height: 1; }
+
+    /* ── Credentials hint per role ───────────────────────── */
+    .cred-hint {
+      display: none;
+      background: var(--page-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--r-md);
+      padding: 11px 14px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+      line-height: 1.7;
+    }
+    .cred-hint.visible { display: block; }
+    .cred-hint code {
+      background: white;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 12px;
+      border: 1px solid var(--card-border);
+      color: var(--primary);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Toast container -->
+<div class="toast-container" id="toast-container"></div>
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div id="flash-data" style="display:none;" data-messages='{{ messages | tojson }}'></div>
+  {% endif %}
+{% endwith %}
+
+<div class="login-page">
+
+  <!-- ── Left panel ─────────────────────────────────────── -->
+  <div class="login-left">
+    <div class="login-left-glow"></div>
+    <div class="login-left-content">
+      <div class="login-left-logo">
+        <i class="fa-solid fa-hospital-user" style="font-size:28px;"></i>
+      </div>
+      <div class="login-left-title">HMS Enterprise</div>
+      <div class="login-left-desc">The complete healthcare management platform trusted by clinics and hospitals.</div>
+
+      <div class="login-bullets">
+        <div class="login-bullet">
+          <div class="bullet-icon"><i class="fa-solid fa-shield-halved"></i></div>
+          <div class="bullet-text">Role-based access control</div>
+        </div>
+        <div class="login-bullet">
+          <div class="bullet-icon"><i class="fa-solid fa-user-injured"></i></div>
+          <div class="bullet-text">Complete patient management</div>
+        </div>
+        <div class="login-bullet">
+          <div class="bullet-icon"><i class="fa-solid fa-chart-line"></i></div>
+          <div class="bullet-text">Real-time analytics dashboard</div>
+        </div>
+        <div class="login-bullet">
+          <div class="bullet-icon"><i class="fa-solid fa-calendar-check"></i></div>
+          <div class="bullet-text">Smart appointment scheduling</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Right panel — form ─────────────────────────────── -->
+  <div class="login-right">
+    <div class="login-form-wrap">
+      <div class="login-form-title">Welcome back</div>
+      <div class="login-form-sub">Select your role and sign in to continue</div>
+
+      <!-- Role Tabs -->
+      <div class="role-tabs" id="role-tabs">
+        <button type="button" class="role-tab" data-role="admin" id="role-tab-admin">
+          <div class="role-tab-icon"><i class="fa-solid fa-user-shield"></i></div>
+          <div class="role-tab-label">Admin</div>
+        </button>
+        <button type="button" class="role-tab" data-role="doctor" id="role-tab-doctor">
+          <div class="role-tab-icon"><i class="fa-solid fa-user-doctor"></i></div>
+          <div class="role-tab-label">Doctor</div>
+        </button>
+        <button type="button" class="role-tab" data-role="receptionist" id="role-tab-receptionist">
+          <div class="role-tab-icon"><i class="fa-solid fa-user-tie"></i></div>
+          <div class="role-tab-label">Reception</div>
+        </button>
+      </div>
+
+      <!-- Credential hints per role -->
+      <div class="cred-hint" id="hint-admin">
+        <i class="fa-solid fa-circle-info" style="color:var(--primary);margin-right:4px;"></i>
+        <strong>Admin credentials:</strong> &nbsp; <code>admin</code> / <code>admin123</code>
+      </div>
+      <div class="cred-hint" id="hint-doctor">
+        <i class="fa-solid fa-circle-info" style="color:var(--primary);margin-right:4px;"></i>
+        <strong>Doctor credentials:</strong> &nbsp; <code>doctor1</code> / <code>doctor123</code>
+      </div>
+      <div class="cred-hint" id="hint-receptionist">
+        <i class="fa-solid fa-circle-info" style="color:var(--primary);margin-right:4px;"></i>
+        <strong>Reception credentials:</strong> &nbsp; <code>reception1</code> / <code>recep123</code>
+      </div>
+
+      <!-- Login Form -->
+      <form method="POST" action="{{ url_for('login') }}" class="login-form" id="login-form">
+
+        <!-- Hidden role field sent to server -->
+        <input type="hidden" name="selected_role" id="selected-role-input" value="">
+
+        <div class="form-group" style="margin-bottom:16px;">
+          <label class="form-label" for="username">
+            <i class="fa-solid fa-user" style="margin-right:5px;color:var(--text-muted);"></i>
+            Username
+          </label>
+          <input type="text" id="username" name="username"
+                 class="form-control"
+                 placeholder="Enter your username"
+                 autocomplete="username" required>
+        </div>
+
+        <div class="form-group" style="margin-bottom:24px;">
+          <label class="form-label" for="password">
+            <i class="fa-solid fa-lock" style="margin-right:5px;color:var(--text-muted);"></i>
+            Password
+          </label>
+          <div class="password-toggle-wrap">
+            <input type="password" id="password" name="password"
+                   class="form-control"
+                   placeholder="Enter your password"
+                   autocomplete="current-password" required>
+            <button type="button" class="pw-toggle-btn" id="pw-toggle" title="Show / hide password">
+              <i class="fa-solid fa-eye" id="pw-toggle-icon"></i>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary login-submit" id="login-submit-btn">
+          <i class="fa-solid fa-right-to-bracket"></i>
+          Sign In
+        </button>
+      </form>
+
+      <div class="login-back">
+        <a href="{{ url_for('home') }}">
+          <i class="fa-solid fa-arrow-left" style="font-size:11px;"></i>
+          Back to Home
+        </a>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ── Toast ── */
+const TOAST_ICONS = {
+  success: '<i class="fa-solid fa-circle-check"></i>',
+  danger:  '<i class="fa-solid fa-circle-xmark"></i>',
+  warning: '<i class="fa-solid fa-triangle-exclamation"></i>',
+  info:    '<i class="fa-solid fa-circle-info"></i>',
+};
+function showToast(msg, category) {
+  const titles = { success:'Success', danger:'Error', warning:'Warning', info:'Info' };
+  const c = document.getElementById('toast-container');
+  const t = document.createElement('div');
+  t.className = `toast toast-${category}`;
+  t.innerHTML = `<span class="toast-icon">${TOAST_ICONS[category]||TOAST_ICONS.info}</span>
+    <div class="toast-body">
+      <div class="toast-title">${titles[category]||'Notice'}</div>
+      <div class="toast-msg">${msg}</div>
+    </div>
+    <button class="toast-close" onclick="this.parentElement.remove()">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+    <div class="toast-progress"></div>`;
+  c.appendChild(t);
+  setTimeout(() => { t.classList.add('hiding'); setTimeout(()=>t.remove(),320); }, 4500);
+}
+document.addEventListener('DOMContentLoaded', () => {
+  const fd = document.getElementById('flash-data');
+  if (fd) JSON.parse(fd.dataset.messages||'[]').forEach(([c,m])=>showToast(m,c));
+});
+
+/* ── Role tab selector ── */
+const tabs       = document.querySelectorAll('.role-tab');
+const roleInput  = document.getElementById('selected-role-input');
+const hints      = { admin: document.getElementById('hint-admin'),
+                     doctor: document.getElementById('hint-doctor'),
+                     receptionist: document.getElementById('hint-receptionist') };
+
+function selectRole(role) {
+  tabs.forEach(t => t.classList.remove('selected'));
+  Object.values(hints).forEach(h => h.classList.remove('visible'));
+  const tab  = document.querySelector(`.role-tab[data-role="${role}"]`);
+  const hint = hints[role];
+  if (tab)  tab.classList.add('selected');
+  if (hint) hint.classList.add('visible');
+  roleInput.value = role;
+}
+
+tabs.forEach(tab => {
+  tab.addEventListener('click', () => selectRole(tab.dataset.role));
+});
+
+/* Auto-select admin on load */
+selectRole('admin');
+
+/* ── Password toggle ── */
+const pw     = document.getElementById('password');
+const pwIcon = document.getElementById('pw-toggle-icon');
+document.getElementById('pw-toggle').addEventListener('click', function() {
+  const vis = pw.type === 'password';
+  pw.type = vis ? 'text' : 'password';
+  pwIcon.className = vis ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye';
+});
+
+/* ── Form validation: require role selected ── */
+document.getElementById('login-form').addEventListener('submit', function(e) {
+  if (!roleInput.value) {
+    e.preventDefault();
+    showToast('Please select your role (Admin, Doctor, or Reception) before signing in.', 'warning');
+  }
+});
+</script>
+</body>
+</html>

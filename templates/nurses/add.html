@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Add Nurse — HMS Enterprise{% endblock %}
+{% block page_title %}Add Nurse{% endblock %}
+{% block breadcrumb %}
+  <span class="breadcrumb-sep">›</span>
+  <a href="{{ url_for('nurses') }}">Nurses</a>
+  <span class="breadcrumb-sep">›</span> Add New
+{% endblock %}
+
+{% block content %}
+<div style="max-width:720px;">
+  <div class="page-header">
+    <div class="page-header-left">
+      <div class="page-title">Add New Nurse</div>
+      <div class="page-subtitle">Register a new nurse to the system. Fields marked * are required.</div>
+    </div>
+    <div class="page-header-actions">
+      <a href="{{ url_for('nurses') }}" class="btn btn-outline"><i class="fa-solid fa-arrow-left"></i> Back to Nurses</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title"><i class="fa-solid fa-user-nurse" style="color:var(--emerald);margin-right:6px;"></i> Nurse Profile</div>
+    </div>
+    <div class="card-body">
+      <form method="POST" action="{{ url_for('add_nurse_route') }}" id="add-nurse-form">
+        <div class="form-grid">
+
+          <div class="form-section-title">Professional Information</div>
+
+          <div class="form-group">
+            <label class="form-label" for="name">Full Name <span class="required">*</span></label>
+            <input type="text" id="name" name="name" class="form-control"
+                   placeholder="e.g. Jane Doe"
+                   value="{{ form.get('name', '') }}" required autofocus>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="department">Department / Ward <span class="required">*</span></label>
+            <input type="text" id="department" name="department" class="form-control"
+                   placeholder="e.g. ICU, Emergency, Pediatrics…"
+                   value="{{ form.get('department', '') }}" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="shift">Shift <span class="required">*</span></label>
+            <select id="shift" name="shift" class="form-control" required>
+              <option value="Morning" {% if form.get('shift') == 'Morning' %}selected{% endif %}>Morning</option>
+              <option value="Evening" {% if form.get('shift') == 'Evening' %}selected{% endif %}>Evening</option>
+              <option value="Night" {% if form.get('shift') == 'Night' %}selected{% endif %}>Night</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="experience">Years of Experience <span class="required">*</span></label>
+            <input type="number" id="experience" name="experience" class="form-control"
+                   placeholder="e.g. 5" min="0" max="60"
+                   value="{{ form.get('experience', '') }}" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="phone">Phone Number <span class="required">*</span></label>
+            <input type="text" id="phone" name="phone" class="form-control"
+                   placeholder="e.g. 03001234567"
+                   value="{{ form.get('phone', '') }}" required>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label" for="doctor_id">Assigned Doctor <span style="color:var(--text-muted);font-weight:normal;">(Optional)</span></label>
+            <select id="doctor_id" name="doctor_id" class="form-control">
+              <option value="">— Unassigned —</option>
+              {% for d in doctors %}
+              <option value="{{ d['id'] }}" {% if form.get('doctor_id')|string == d['id']|string %}selected{% endif %}>
+                Dr. {{ d['name'] }} ({{ d['specialization'] }})
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+
+        </div>
+
+        <div style="margin-top:24px;padding-top:20px;border-top:1px solid var(--card-border);">
+          <div class="form-actions">
+            <button type="submit" class="btn btn-success" id="save-nurse-btn">
+              <i class="fa-solid fa-check"></i> Add Nurse
+            </button>
+            <a href="{{ url_for('nurses') }}" class="btn btn-outline">Cancel</a>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

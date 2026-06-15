@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% block title %}Patients — HMS Enterprise{% endblock %}
+{% block page_title %}Patients{% endblock %}
+{% block breadcrumb %}<span class="breadcrumb-sep">›</span> Patient Records{% endblock %}
+
+{% block topbar_actions %}
+  {% if session.get('role') in ['admin','receptionist'] %}
+  <a href="{{ url_for('add_patient_route') }}" class="btn btn-primary btn-sm" id="add-patient-topbar-btn">
+    ＋ Register Patient
+  </a>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+
+<!-- Search bar -->
+<form class="search-bar" method="GET" action="{{ url_for('patients') }}" id="patient-search-form">
+  <div class="search-field">
+    <span class="search-field-icon"><i class="fa-solid fa-magnifying-glass"></i></span>
+    <input type="text" name="search" class="search-input"
+           placeholder="Search by name, condition, or phone…"
+           value="{{ search }}" id="patient-search-input" autocomplete="off">
+  </div>
+  <button type="submit" class="btn btn-outline btn-sm" id="patient-search-btn">Search</button>
+  {% if search %}
+  <a href="{{ url_for('patients') }}" class="btn btn-ghost btn-sm" id="patient-clear-btn">✕ Clear</a>
+  {% endif %}
+  <div style="margin-left:auto;display:flex;gap:8px;">
+    {% if session.get('role') in ['admin','receptionist'] %}
+    <a href="{{ url_for('add_patient_route') }}" class="btn btn-primary btn-sm" id="add-patient-search-area-btn">
+      ＋ Register Patient
+    </a>
+    {% endif %}
+  </div>
+</form>
+
+<!-- Table card -->
+<div class="card">
+  <div class="table-toolbar">
+    <div class="table-toolbar-left">
+      <div class="card-title" style="font-size:14px;">
+        <i class="fa-solid fa-user-injured" style="color:var(--primary);margin-right:6px;"></i>
+        Patient Records
+        {% if search %}
+        <span class="badge badge-indigo" style="margin-left:8px;">Search: "{{ search }}"</span>
+        {% endif %}
+      </div>
+    </div>
+    <div class="table-toolbar-right">
+      <span class="result-count">{{ total }} record(s) found</span>
+    </div>
+  </div>
+
+  <div class="table-wrapper">
+    {% if patients %}
+    <table class="data-table" id="patients-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Patient Name</th>
+          <th>Age</th>
+          <th>Condition / Disease</th>
+          <th>Phone</th>
+          <th>Registered On</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in patients %}
+        <tr id="patient-row-{{ p['id'] }}">
+          <td class="cell-mono">{{ p['id'] }}</td>
+          <td>
+            <div class="cell-primary">{{ p['name'] }}</div>
+          </td>
+          <td>{{ p['age'] }} yrs</td>
+          <td><span class="badge badge-indigo">{{ p['disease'] }}</span></td>
+          <td style="font-size:13px;color:#475569;">{{ p['phone'] }}</td>
+          <td class="cell-mono">{{ p['created_at'][:10] if p['created_at'] else '—' }}</td>
+          <td>
+            <div class="action-group">
+              {% if session.get('role') in ['admin','receptionist'] %}
+              <a href="{{ url_for('edit_patient_route', patient_id=p['id']) }}"
+                 class="btn btn-outline btn-sm" id="edit-patient-{{ p['id'] }}" title="Edit patient">
+                <i class="fa-solid fa-pen"></i> Edit
+              </a>
+              {% endif %}
+              {% if session.get('role') == 'admin' %}
+              <a href="{{ url_for('delete_patient_route', patient_id=p['id']) }}"
+                 class="btn btn-danger btn-sm confirm-delete"
+                 data-confirm="Delete patient {{ p['name'] }}? This cannot be undone."
+                 id="delete-patient-{{ p['id'] }}" title="Delete patient">
+                <i class="fa-solid fa-trash"></i>
+              </a>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <!-- Pagination -->
+    {% if total_pages > 1 %}
+    <div class="pagination">
+      <span class="result-count">Page {{ page }} of {{ total_pages }}</span>
+      <div class="page-nav">
+        {% if page > 1 %}
+        <a href="?page={{ page-1 }}&search={{ search }}" class="page-btn" id="prev-page-btn">‹</a>
+        {% else %}
+        <button class="page-btn" disabled>‹</button>
+        {% endif %}
+
+        {% for p_num in range(1, total_pages+1) %}
+          {% if p_num == page %}
+          <span class="page-btn active">{{ p_num }}</span>
+          {% elif p_num == 1 or p_num == total_pages or (p_num >= page-1 and p_num <= page+1) %}
+          <a href="?page={{ p_num }}&search={{ search }}" class="page-btn">{{ p_num }}</a>
+          {% elif p_num == page-2 or p_num == page+2 %}
+          <span class="page-btn" style="border:none;cursor:default;">…</span>
+          {% endif %}
+        {% endfor %}
+
+        {% if page < total_pages %}
+        <a href="?page={{ page+1 }}&search={{ search }}" class="page-btn" id="next-page-btn">›</a>
+        {% else %}
+        <button class="page-btn" disabled>›</button>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-icon"><i class="fa-solid fa-user-slash"></i></div>
+      <div class="empty-title">No patients found</div>
+      <div class="empty-desc">
+        {% if search %}
+          No results for "{{ search }}". Try a different search term.
+        {% else %}
+          No patients have been registered yet. Start by adding your first patient.
+        {% endif %}
+      </div>
+      {% if session.get('role') in ['admin','receptionist'] %}
+      <a href="{{ url_for('add_patient_route') }}" class="btn btn-primary" id="empty-add-patient-btn">
+        <i class="fa-solid fa-user-plus"></i> Register First Patient
+      </a>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+{% endblock %}

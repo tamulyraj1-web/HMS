@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Hospital Management System — Enterprise healthcare management platform.">
+  <title>{% block title %}HMS Enterprise{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  {% block head %}{% endblock %}
+</head>
+
+<body>
+
+  <!-- ── Toast container ───────────────────────────────────────── -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Flash → toast bridge (hidden) -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div id="flash-data" style="display:none;" data-messages='{{ messages | tojson }}'></div>
+  {% endif %}
+  {% endwith %}
+
+  <div class="layout">
+    <!-- ════════════════ SIDEBAR ════════════════ -->
+    <aside class="sidebar">
+      <!-- Logo -->
+      <div class="sidebar-logo">
+        <div class="logo-mark">
+          <i class="fa-solid fa-hospital-user"></i>
+        </div>
+        <div>
+          <div class="logo-brand">HMS Enterprise</div>
+          <div class="logo-tagline">Healthcare Platform</div>
+        </div>
+      </div>
+
+      <!-- Navigation -->
+      <nav class="sidebar-nav">
+        <div class="nav-group">
+          <div class="nav-group-label">Overview</div>
+          <a href="{{ url_for('dashboard') }}"
+            class="nav-item {% if request.endpoint == 'dashboard' %}active{% endif %}" id="nav-dashboard">
+            <span class="nav-icon"><i class="fa-solid fa-chart-line"></i></span>
+            <span>Dashboard</span>
+          </a>
+        </div>
+
+        <div class="nav-group" style="margin-top:8px;">
+          <div class="nav-group-label">Management</div>
+          <a href="{{ url_for('patients') }}"
+            class="nav-item {% if 'patient' in (request.endpoint or '') %}active{% endif %}" id="nav-patients">
+            <span class="nav-icon"><i class="fa-solid fa-user-injured"></i></span>
+            <span>Patients</span>
+          </a>
+
+          <a href="{{ url_for('doctors') }}"
+            class="nav-item {% if 'doctor' in (request.endpoint or '') %}active{% endif %}" id="nav-doctors">
+            <span class="nav-icon"><i class="fa-solid fa-user-doctor"></i></span>
+            <span>Doctors</span>
+          </a>
+
+          <a href="{{ url_for('nurses') }}"
+            class="nav-item {% if 'nurse' in (request.endpoint or '') %}active{% endif %}" id="nav-nurses">
+            <span class="nav-icon"><i class="fa-solid fa-user-nurse"></i></span>
+            <span>Nurses</span>
+          </a>
+
+          <a href="{{ url_for('appointments') }}"
+            class="nav-item {% if 'appointment' in (request.endpoint or '') %}active{% endif %}" id="nav-appointments">
+            <span class="nav-icon"><i class="fa-solid fa-calendar-check"></i></span>
+            <span>Appointments</span>
+          </a>
+        </div>
+      </nav>
+
+      <div class="sidebar-divider"></div>
+
+      <!-- Footer -->
+      <div class="sidebar-footer">
+        {% if session.get('username') %}
+        <div class="user-card">
+          <div class="user-avatar">{{ session['username'][0].upper() }}</div>
+          <div>
+            <div class="user-name">{{ session['username'] }}</div>
+            <div class="user-role">
+              <span class="role-dot"></span>
+              {{ session['role'] }}
+            </div>
+          </div>
+        </div>
+        {% endif %}
+        <a href="{{ url_for('logout') }}" class="logout-link" id="nav-logout">
+          <span class="nav-icon"><i class="fa-solid fa-right-from-bracket"></i></span>
+          <span>Sign Out</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- ════════════════ MAIN CONTENT ════════════════ -->
+    <div class="main-content">
+
+      <!-- Topbar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="topbar-title">{% block page_title %}Dashboard{% endblock %}</div>
+          <div class="breadcrumb">
+            <a href="{{ url_for('dashboard') }}">Home</a>
+            {% block breadcrumb %}{% endblock %}
+          </div>
+        </div>
+        <div class="topbar-right">
+          {% block topbar_actions %}{% endblock %}
+          <div class="topbar-divider"></div>
+          <button class="topbar-action" title="Notifications" id="notif-btn">
+            <i class="fa-solid fa-bell"></i>
+            <span class="notif-dot"></span>
+          </button>
+          <button class="topbar-action" title="Help" id="help-btn">
+            <i class="fa-solid fa-circle-question"></i>
+          </button>
+          <div class="user-avatar" style="width:36px;height:36px;font-size:13px;cursor:pointer;"
+            title="{{ session.get('username','') }} ({{ session.get('role','') }})">
+            {{ (session.get('username','?')[0]).upper() }}
+          </div>
+        </div>
+      </header>
+
+      <!-- Page content -->
+      <main class="page-wrapper">
+        {% block content %}{% endblock %}
+      </main>
+
+    </div><!-- /main-content -->
+  </div><!-- /layout -->
+
+
+  <!-- ════════════════ SCRIPTS ════════════════ -->
+  <script>
+    /* ── Toast system ────────────────────────────────────────── */
+    const TOAST_ICONS = {
+      success: '<i class="fa-solid fa-circle-check"></i>',
+      danger: '<i class="fa-solid fa-circle-xmark"></i>',
+      warning: '<i class="fa-solid fa-triangle-exclamation"></i>',
+      info: '<i class="fa-solid fa-circle-info"></i>',
+    };
+    const TOAST_TITLES = { success: 'Success', danger: 'Error', warning: 'Warning', info: 'Info' };
+
+    function showToast(msg, category) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = `toast toast-${category}`;
+      toast.innerHTML = `
+    <span class="toast-icon">${TOAST_ICONS[category] || TOAST_ICONS.info}</span>
+    <div class="toast-body">
+      <div class="toast-title">${TOAST_TITLES[category] || 'Notice'}</div>
+      <div class="toast-msg">${msg}</div>
+    </div>
+    <button class="toast-close" onclick="dismissToast(this.parentElement)">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+    <div class="toast-progress"></div>
+  `;
+      container.appendChild(toast);
+      setTimeout(() => dismissToast(toast), 4500);
+    }
+
+    function dismissToast(el) {
+      if (!el || el.classList.contains('hiding')) return;
+      el.classList.add('hiding');
+      setTimeout(() => el.remove(), 320);
+    }
+
+    /* Fire flashed messages as toasts */
+    document.addEventListener('DOMContentLoaded', () => {
+      const fd = document.getElementById('flash-data');
+      if (fd) {
+        const messages = JSON.parse(fd.dataset.messages || '[]');
+        messages.forEach(([cat, msg]) => showToast(msg, cat));
+      }
+    });
+
+    /* ── Delete confirmation ─────────────────────────────────── */
+    document.addEventListener('click', e => {
+      const btn = e.target.closest('.confirm-delete');
+      if (!btn) return;
+      const msg = btn.dataset.confirm || 'Are you sure you want to delete this record? This cannot be undone.';
+      if (!confirm(msg)) e.preventDefault();
+    });
+
+    /* ── Count-up animation for stats ───────────────────────── */
+    function countUp(el, target, duration = 1200) {
+      const step = (timestamp) => {
+        if (!el._start) el._start = timestamp;
+        const progress = Math.min((timestamp - el._start) / duration, 1);
+        const ease = 1 - Math.pow(1 - progress, 3);
+        el.textContent = Math.floor(ease * target);
+        if (progress < 1) requestAnimationFrame(step);
+        else el.textContent = target;
+      };
+      requestAnimationFrame(step);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('[data-count]').forEach(el => {
+        countUp(el, parseInt(el.dataset.count, 10));
+      });
+    });
+  </script>
+
+  {% block scripts %}{% endblock %}
+</body>
+
+</html>
